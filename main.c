@@ -1,6 +1,18 @@
 #include <gtk/gtk.h>
 #include <vte/vte.h>
 
+static gboolean on_f11(GtkWidget *widget, GVariant *args, gpointer user_data)
+{
+    GtkWindow *window = GTK_WINDOW(user_data);
+
+    if (gtk_window_is_fullscreen(window))
+        gtk_window_unfullscreen(window);
+    else
+        gtk_window_fullscreen(window);
+
+    return TRUE;
+}
+
 static void on_child_exited(VteTerminal *term, int status, gpointer data)
 {
     gtk_window_close(GTK_WINDOW(data));
@@ -14,6 +26,17 @@ static void activate(GtkApplication *app, gpointer user_data)
 
     GtkWidget *term = vte_terminal_new();
     gtk_window_set_child(GTK_WINDOW(window), term);
+
+    GtkEventController *controller = gtk_shortcut_controller_new();
+    gtk_event_controller_set_propagation_phase(controller, GTK_PHASE_CAPTURE);
+    gtk_shortcut_controller_set_scope(GTK_SHORTCUT_CONTROLLER(controller),
+        GTK_SHORTCUT_SCOPE_GLOBAL);
+
+    GtkShortcut *shortcut = gtk_shortcut_new (gtk_keyval_trigger_new(GDK_KEY_F11, 0),
+        gtk_callback_action_new(on_f11, window, NULL));
+
+    gtk_shortcut_controller_add_shortcut(GTK_SHORTCUT_CONTROLLER(controller), shortcut);
+    gtk_widget_add_controller(window, controller);
 
     const char *shell = g_getenv("SHELL");
     if (!shell) shell = "/bin/bash";
@@ -44,7 +67,7 @@ static void activate(GtkApplication *app, gpointer user_data)
 
 int main(int argc, char **argv)
 {
-    GtkApplication *app = gtk_application_new("org.gtk.nate", G_APPLICATION_DEFAULT_FLAGS);
+    GtkApplication *app = gtk_application_new("org.nate.nate", G_APPLICATION_DEFAULT_FLAGS);
     g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
     int status = g_application_run(G_APPLICATION(app), argc, argv);
     g_object_unref(app);
