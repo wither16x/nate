@@ -1,3 +1,4 @@
+#include "gio/gio.h"
 #include <gtk/gtk.h>
 #include <vte/vte.h>
 
@@ -26,6 +27,10 @@ static void activate(GtkApplication *app, gpointer user_data)
 
     GtkWidget *term = vte_terminal_new();
     gtk_window_set_child(GTK_WINDOW(window), term);
+
+    PangoFontDescription *font = pango_font_description_from_string("Fira Code,Fira Code SemiBold 18");
+    vte_terminal_set_font(VTE_TERMINAL(term), font);
+    pango_font_description_free(font);
 
     GtkEventController *controller = gtk_shortcut_controller_new();
     gtk_event_controller_set_propagation_phase(controller, GTK_PHASE_CAPTURE);
@@ -67,7 +72,7 @@ static void activate(GtkApplication *app, gpointer user_data)
 
 int main(int argc, char **argv)
 {
-    GtkApplication *app = gtk_application_new("org.nate.nate", G_APPLICATION_DEFAULT_FLAGS);
+    GtkApplication *app = gtk_application_new("org.nate.nate", G_APPLICATION_NON_UNIQUE);
     g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
     int status = g_application_run(G_APPLICATION(app), argc, argv);
     g_object_unref(app);
